@@ -1,0 +1,9 @@
+scrapy==2.20.0
+pytest==9.2.0
+fastapi==0.165.0
+uvicorn==0.55.0
+sqlalchemy==2.1.9
+streamlit==1.67.0
+pandas==3.1.1
+requests==2.34.2
+httpx==0.29.0

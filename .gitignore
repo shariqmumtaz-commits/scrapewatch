@@ -1,0 +1,43 @@
+
+# Python virtual environments
+venv/
+.venv/
+
+# Python cache files
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+
+# Testing and coverage
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Environment variables and secrets
+.env
+.env.*
+!.env.example
+
+# Generated scraping data
+data/
+reports/
+logs/
+
+# Databases
+*.db
+*.db-journal
+*.db-shm
+*.db-wal
+*.sqlite3
+
+# macOS system files
+.DS_Store
+
+# IDE configuration
+.vscode/
+.idea/
+
+# Temporary files
+*.log
+*.tmp

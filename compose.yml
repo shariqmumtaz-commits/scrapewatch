@@ -1,0 +1,94 @@
+
+x-app: &app
+  image: scrapewatch:local
+  build: .
+
+services:
+
+  demo:
+    <<: *app
+
+    command: >
+      uvicorn demo_site:app
+      --host 0.0.0.0
+      --port 8000
+
+    ports:
+      - "127.0.0.1:8000:8000"
+
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -c
+        - "import urllib.request; urllib.request.urlopen('http://localhost:8000/robots.txt', timeout=3)"
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  api:
+    <<: *app
+
+    command: >
+      uvicorn monitor_api:app
+      --host 0.0.0.0
+      --port 8001
+
+    ports:
+      - "127.0.0.1:8001:8001"
+
+    volumes:
+      - ./data:/app/data
+
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -c
+        - "import urllib.request; urllib.request.urlopen('http://localhost:8001/summary', timeout=3)"
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  dashboard:
+    <<: *app
+
+    command: >
+      streamlit run dashboard.py
+      --server.address=0.0.0.0
+      --server.port=8501
+      --server.headless=true
+
+    ports:
+      - "127.0.0.1:8501:8501"
+
+    environment:
+      SCRAPEWATCH_API_URL: http://api:8001
+
+    depends_on:
+      api:
+        condition: service_healthy
+
+  crawler:
+    <<: *app
+
+    profiles:
+      - tools
+
+    environment:
+      SCRAPEWATCH_DEMO_URL: http://demo:8000
+
+    volumes:
+      - ./data:/app/data
+      - ./reports:/app/reports
+
+    depends_on:
+      demo:
+        condition: service_healthy
+      api:
+        condition: service_healthy
+
+    command: >
+      scrapy crawl demo_books
+      -a scenario=normal
+      -O data/normal.json
