@@ -9,6 +9,7 @@ from uuid import uuid4
 from scrapy import signals
 from scrapewatch.health import evaluate_health
 from scrapewatch.database import save_run
+from scrapewatch.report_schema import ISSUE_CODES, build_data_quality
 from sqlalchemy.exc import SQLAlchemyError
 
 
@@ -45,21 +46,11 @@ class ScrapeWatchExtension:
         return extension
 
     def spider_closed(self, spider, reason):
+        self.spider_name = spider.name
+        self.finish_reason = reason
+        self.scenario = getattr(spider, "scenario", "live")
+        self.expected_items = getattr(spider, "expected_items", None)
 
-     self.spider_name = spider.name
-     self.finish_reason = reason
-
-     self.scenario = getattr(
-        spider,
-        "scenario",
-        "live"
-    )
-
-     self.expected_items = getattr(
-        spider,
-        "expected_items",
-        None
-    )
     def engine_stopped(self):
 
         if self.spider_name is None:
@@ -144,35 +135,13 @@ class ScrapeWatchExtension:
         valid = stats.get(prefix + "valid", 0)
         invalid = stats.get(prefix + "invalid", 0)
 
-        report["data_quality"] = {
-            "enabled": stats.get(
-                prefix + "enabled", False
-            ),
-
-            "items_checked": checked,
-
-            "valid_items": valid,
-
-            "invalid_items": invalid,
-
-            "quality_score": (
-                round(valid / checked * 100, 2)
-                if checked else None
-            ),
-
-            "issues": {
-                issue: stats.get(prefix + issue, 0)
-                for issue in [
-                    "missing_title",
-                    "missing_price",
-                    "invalid_price",
-                    "missing_availability",
-                    "missing_url",
-                    "invalid_url",
-                    "duplicate_url"
-                ]
-            }
-        }
+        report["data_quality"] = build_data_quality(
+            enabled=stats.get(prefix + "enabled", False),
+            checked=checked,
+            valid=valid,
+            invalid=invalid,
+            issues={code: stats.get(prefix + code, 0) for code in ISSUE_CODES},
+        )
 
         report["health"] = evaluate_health(
           report,

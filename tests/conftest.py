@@ -9,6 +9,7 @@ from sqlalchemy.orm import sessionmaker
 
 from scrapewatch import database
 from scrapewatch.health import evaluate_health
+from scrapewatch.report_schema import build_data_quality
 
 
 @pytest.fixture
@@ -67,20 +68,10 @@ def make_report():
             "http_status_codes": {"200": 3},
             "robots_status_codes": {"200": 1},
             
-            "data_quality": {
-            "enabled": True,
-            "items_checked": items,
-            "valid_items": valid,
-            "invalid_items": invalid,
-            "quality_score": (
-        round(valid / items * 100, 2)
-        if items else None
-         ),
-         "issues": {}
+            "data_quality": build_data_quality(
+                enabled=True, checked=items, valid=valid, invalid=invalid
+            ),
         }
- 
-            }
-        
 
         report["health"] = evaluate_health(
             report,

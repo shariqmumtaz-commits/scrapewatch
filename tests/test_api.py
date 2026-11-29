@@ -95,3 +95,52 @@ def test_invalid_limit(client):
     )
 
     assert response.status_code == 422
+
+def test_list_incidents(client, make_report):
+    save_run(make_report(40, 0, "normal"))
+    save_run(make_report(20, 0, "partial"))
+    save_run(make_report(40, 4, "dirty"))
+    broken = make_report(0, 0, "broken")
+    save_run(broken)
+    response = client.get("/incidents")
+    assert response.status_code == 200
+    payload = response.json()
+    assert payload["count"] == 3
+    assert {i["code"] for i in payload["incidents"]} == {
+        "LOW_COMPLETENESS", "LOW_DATA_QUALITY", "ZERO_ITEMS"
+    }
+    critical = next(i for i in payload["incidents"] if i["severity"] == "CRITICAL")
+    assert critical["run_id"] == broken["run_id"]
+    assert critical["recommendation"]
+
+
+def test_incident_severity_filter(client, make_report):
+    save_run(make_report(20, 0, "partial"))
+    save_run(make_report(0, 0, "broken"))
+    response = client.get("/incidents", params={"severity": "WARNING"})
+    assert response.status_code == 200
+    payload = response.json()
+    assert payload["count"] == 1
+    assert payload["incidents"][0]["code"] == "LOW_COMPLETENESS"
+
+
+def test_incident_spider_and_scenario_filters(client, make_report):
+    save_run(make_report(20, 0, "partial"))
+    save_run(make_report(40, 4, "dirty"))
+    other = make_report(40, 4, "dirty")
+    other["spider_name"] = "other_spider"
+    save_run(other)
+    response = client.get(
+        "/incidents",
+        params={"spider_name": "demo_books", "scenario": "dirty", "severity": "WARNING"},
+    )
+    assert response.status_code == 200
+    payload = response.json()
+    assert payload["count"] == 1
+    assert payload["incidents"][0]["spider_name"] == "demo_books"
+    assert payload["incidents"][0]["scenario"] == "dirty"
+    assert payload["incidents"][0]["code"] == "LOW_DATA_QUALITY"
+
+
+def test_invalid_incident_severity(client):
+    assert client.get("/incidents", params={"severity": "INVALID"}).status_code == 422
