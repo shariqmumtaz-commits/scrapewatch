@@ -1,15 +1,7 @@
-
-from scrapewatch.database import (
-    save_run,
-    get_runs,
-    get_run
-)
+from scrapewatch.database import save_run, get_runs, get_run
 
 
-def test_save_and_retrieve(
-    isolated_db,
-    make_report
-):
+def test_save_and_retrieve(isolated_db, make_report):
 
     report = make_report()
 
@@ -22,10 +14,7 @@ def test_save_and_retrieve(
     assert result["items_scraped"] == 40
 
 
-def test_duplicate_run_prevention(
-    isolated_db,
-    make_report
-):
+def test_duplicate_run_prevention(isolated_db, make_report):
 
     report = make_report()
 
@@ -35,10 +24,7 @@ def test_duplicate_run_prevention(
     assert len(get_runs()) == 1
 
 
-def test_filter_by_status(
-    isolated_db,
-    make_report
-):
+def test_filter_by_status(isolated_db, make_report):
 
     save_run(make_report(40, 0, "normal"))
     save_run(make_report(0, 0, "broken"))
@@ -49,10 +35,7 @@ def test_filter_by_status(
     assert runs[0]["scenario"] == "broken"
 
 
-def test_filter_by_scenario(
-    isolated_db,
-    make_report
-):
+def test_filter_by_scenario(isolated_db, make_report):
 
     save_run(make_report(40, 0, "normal"))
     save_run(make_report(20, 0, "partial"))

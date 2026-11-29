@@ -1,4 +1,3 @@
-
 import pytest
 
 from uuid import uuid4
@@ -17,18 +16,12 @@ def isolated_db(tmp_path, monkeypatch):
 
     db_path = tmp_path / "test.db"
 
-    engine = create_engine(
-        f"sqlite:///{db_path}"
-    )
+    engine = create_engine(f"sqlite:///{db_path}")
 
     monkeypatch.setattr(database, "DB_PATH", db_path)
     monkeypatch.setattr(database, "engine", engine)
 
-    monkeypatch.setattr(
-        database,
-        "SessionLocal",
-        sessionmaker(bind=engine)
-    )
+    monkeypatch.setattr(database, "SessionLocal", sessionmaker(bind=engine))
 
     database.init_db()
 
@@ -40,11 +33,7 @@ def isolated_db(tmp_path, monkeypatch):
 @pytest.fixture
 def make_report():
 
-    def factory(
-        items=40,
-        invalid=0,
-        scenario="normal"
-    ):
+    def factory(items=40, invalid=0, scenario="normal"):
 
         valid = items - invalid
 
@@ -52,9 +41,7 @@ def make_report():
             "run_id": uuid4().hex,
             "spider_name": "demo_books",
             "scenario": scenario,
-            "recorded_at": datetime.now(
-                timezone.utc
-            ).isoformat(),
+            "recorded_at": datetime.now(timezone.utc).isoformat(),
             "finish_reason": "finished",
             "finish_reason_error": False,
             "duration_seconds": 2.0,
@@ -67,16 +54,12 @@ def make_report():
             "log_errors": 0,
             "http_status_codes": {"200": 3},
             "robots_status_codes": {"200": 1},
-            
             "data_quality": build_data_quality(
                 enabled=True, checked=items, valid=valid, invalid=invalid
             ),
         }
 
-        report["health"] = evaluate_health(
-            report,
-            expected_items=40
-        )
+        report["health"] = evaluate_health(report, expected_items=40)
 
         return report
 

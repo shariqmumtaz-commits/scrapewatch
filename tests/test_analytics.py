@@ -1,8 +1,4 @@
-
-from scrapewatch.analytics import (
-    calculate_summary,
-    extract_incidents
-)
+from scrapewatch.analytics import calculate_summary, extract_incidents
 
 
 def test_summary(make_report):
@@ -11,7 +7,7 @@ def test_summary(make_report):
         make_report(40, 0, "normal"),
         make_report(20, 0, "partial"),
         make_report(40, 4, "dirty"),
-        make_report(0, 0, "broken")
+        make_report(0, 0, "broken"),
     ]
 
     summary = calculate_summary(runs)
@@ -44,20 +40,13 @@ def test_extract_incidents(make_report):
         make_report(40, 0, "normal"),
         make_report(20, 0, "partial"),
         make_report(40, 4, "dirty"),
-        make_report(0, 0, "broken")
+        make_report(0, 0, "broken"),
     ]
 
     incidents = extract_incidents(runs)
 
     assert len(incidents) == 3
 
-    codes = {
-        incident["code"]
-        for incident in incidents
-    }
+    codes = {incident["code"] for incident in incidents}
 
-    assert codes == {
-        "ZERO_ITEMS",
-        "LOW_DATA_QUALITY",
-        "LOW_COMPLETENESS"
-    }
+    assert codes == {"ZERO_ITEMS", "LOW_DATA_QUALITY", "LOW_COMPLETENESS"}

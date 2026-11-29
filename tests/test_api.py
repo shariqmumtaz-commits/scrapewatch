@@ -1,4 +1,3 @@
-
 import pytest
 
 from fastapi.testclient import TestClient
@@ -37,9 +36,7 @@ def test_get_individual_run(client, make_report):
 
     save_run(report)
 
-    response = client.get(
-        f"/runs/{report['run_id']}"
-    )
+    response = client.get(f"/runs/{report['run_id']}")
 
     assert response.status_code == 200
 
@@ -68,10 +65,7 @@ def test_status_filter(client, make_report):
     save_run(make_report(40, 0, "normal"))
     save_run(make_report(0, 0, "broken"))
 
-    response = client.get(
-        "/runs",
-        params={"status": "CRITICAL"}
-    )
+    response = client.get("/runs", params={"status": "CRITICAL"})
 
     assert response.status_code == 200
     assert response.json()["count"] == 1
@@ -79,22 +73,17 @@ def test_status_filter(client, make_report):
 
 def test_invalid_status(client):
 
-    response = client.get(
-        "/runs",
-        params={"status": "INVALID"}
-    )
+    response = client.get("/runs", params={"status": "INVALID"})
 
     assert response.status_code == 422
 
 
 def test_invalid_limit(client):
 
-    response = client.get(
-        "/runs",
-        params={"limit": 0}
-    )
+    response = client.get("/runs", params={"limit": 0})
 
     assert response.status_code == 422
+
 
 def test_list_incidents(client, make_report):
     save_run(make_report(40, 0, "normal"))
@@ -107,7 +96,9 @@ def test_list_incidents(client, make_report):
     payload = response.json()
     assert payload["count"] == 3
     assert {i["code"] for i in payload["incidents"]} == {
-        "LOW_COMPLETENESS", "LOW_DATA_QUALITY", "ZERO_ITEMS"
+        "LOW_COMPLETENESS",
+        "LOW_DATA_QUALITY",
+        "ZERO_ITEMS",
     }
     critical = next(i for i in payload["incidents"] if i["severity"] == "CRITICAL")
     assert critical["run_id"] == broken["run_id"]
@@ -132,7 +123,11 @@ def test_incident_spider_and_scenario_filters(client, make_report):
     save_run(other)
     response = client.get(
         "/incidents",
-        params={"spider_name": "demo_books", "scenario": "dirty", "severity": "WARNING"},
+        params={
+            "spider_name": "demo_books",
+            "scenario": "dirty",
+            "severity": "WARNING",
+        },
     )
     assert response.status_code == 200
     payload = response.json()

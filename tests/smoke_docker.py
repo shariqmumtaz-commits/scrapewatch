@@ -67,7 +67,9 @@ def main():
     assert summary["total_incidents"] == 3, summary
     assert summary["healthy_run_rate"] == 25, summary
     assert get_json("/incidents?severity=CRITICAL")["count"] == 1
-    print("Docker smoke test passed: four scenarios, persisted reports, API and dashboard readiness.")
+    print(
+        "Docker smoke test passed: four scenarios, persisted reports, API and dashboard readiness."
+    )
 
 
 if __name__ == "__main__":

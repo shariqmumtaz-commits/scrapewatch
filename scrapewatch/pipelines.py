@@ -12,7 +12,6 @@ from scrapewatch.validation import validate_book
 
 
 class DataQualityPipeline:
-
     def __init__(self, stats):
 
         self.stats = stats
@@ -21,10 +20,7 @@ class DataQualityPipeline:
     @classmethod
     def from_crawler(cls, crawler):
 
-        crawler.stats.set_value(
-            "scrapewatch/quality/enabled",
-            True
-        )
+        crawler.stats.set_value("scrapewatch/quality/enabled", True)
 
         return cls(crawler.stats)
 
@@ -32,31 +28,17 @@ class DataQualityPipeline:
 
         adapter = ItemAdapter(item)
 
-        self.stats.inc_value(
-            "scrapewatch/quality/checked"
-        )
+        self.stats.inc_value("scrapewatch/quality/checked")
 
-        issues = validate_book(
-            adapter,
-            self.seen_urls
-        )
+        issues = validate_book(adapter, self.seen_urls)
 
         if issues:
-
-            self.stats.inc_value(
-                "scrapewatch/quality/invalid"
-            )
+            self.stats.inc_value("scrapewatch/quality/invalid")
 
             for issue in issues:
-
-                self.stats.inc_value(
-                    f"scrapewatch/quality/{issue}"
-                )
+                self.stats.inc_value(f"scrapewatch/quality/{issue}")
 
         else:
-
-            self.stats.inc_value(
-                "scrapewatch/quality/valid"
-            )
+            self.stats.inc_value("scrapewatch/quality/valid")
 
         return item

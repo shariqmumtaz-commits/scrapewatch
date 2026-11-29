@@ -5,6 +5,7 @@
 ![Scrapy](https://img.shields.io/badge/Scrapy-Web%20Crawling-60A839)
 ![FastAPI](https://img.shields.io/badge/FastAPI-REST%20API-009688)
 ![Docker Compose](https://img.shields.io/badge/Docker-Compose-2496ED)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
 **A self-hosted monitoring and data quality toolkit for Scrapy workloads.**
 
@@ -242,3 +243,7 @@ scrapewatch/
 This project is a local, self-hosted portfolio implementation of scraping observability. It uses a single SQLite database and fixed spider-specific expectations. The dashboard refreshes on demand; the crawler is invoked manually. There is no distributed job scheduler, external alert delivery, authentication or automated remediation. The API and dashboard are intended for local use, not exposure to the public internet. The CI smoke job exercises the demo crawl-to-API flow and dashboard HTTP readiness; it does not automate browser interaction or visually verify the dashboard.
 
 Potential extensions include adaptive baselines, scheduled monitoring, alert integrations, and centralized storage for distributed crawlers.
+
+## License
+
+ScrapeWatch is released under the [MIT License](LICENSE).
