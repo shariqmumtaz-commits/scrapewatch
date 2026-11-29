@@ -17,9 +17,19 @@ A successful HTTP response or a spider that finishes normally does not guarantee
 
 ## Dashboard
 
-![ScrapeWatch dashboard with four controlled demo runs](docs/screenshots/dashboard.png)
+![ScrapeWatch dashboard with five controlled demo runs](docs/screenshots/dashboard.png)
 
-*Controlled demonstration: four runs, 100 extracted records, 96% aggregate data quality and three detected incidents.*
+*Demonstration: five runs (four controlled scenarios plus a successful repeat of the normal scenario), 140 extracted records, 97.14% aggregate data quality and three detected incidents.*
+
+### Historical performance and data quality
+
+![Historical extraction performance, execution duration and data quality history](docs/screenshots/analytics.png)
+
+*The extraction chart shows the expected 40 records per run, incomplete extraction, a zero-record failure and a subsequent successful run.*
+
+![Data quality issues detected by ScrapeWatch](docs/screenshots/quality_issues.png)
+
+*The dirty scenario produces four distinct validation issues.*
 
 ## Features
 
@@ -111,7 +121,7 @@ Each demo run expects 40 items across two pages.
 
 The dirty scenario simulates a missing title, a missing price, an invalid price and a duplicate URL. The broken scenario changes the card selector while still serving an HTTP response.
 
-The aggregate quality score is weighted by the number of records checked: 96 valid records out of 100 checked, not an unweighted average of per-run percentages. A run with zero records has no data quality score.
+The aggregate quality score is weighted by the number of records checked: one execution of each of the four scenarios produces 96 valid records out of 100 checked (96%), not an unweighted average of per-run percentages. The five-run dashboard example includes an additional successful normal run, producing 136 valid records out of 140 checked (97.14%). A run with zero records has no data quality score.
 
 ![Detected incidents and run history](docs/screenshots/incidents.png)
 
@@ -141,7 +151,7 @@ curl 'http://localhost:8001/incidents?severity=WARNING'
 
 The API supports a `limit` query parameter for recent runs (1–1000, default 100). On `/incidents`, this limits the runs inspected, not the number of returned incidents.
 
-[Swagger UI response example](docs/screenshots/api.png) · [Individual JSON run report](docs/screenshots/run_details.png) · [Historical chart preview (zoomed view)](docs/screenshots/analytics.png)
+[Swagger UI response example](docs/screenshots/api.png) · [Individual JSON run report](docs/screenshots/run_details.png) · [Critical incident and troubleshooting recommendation](docs/screenshots/critical_incident.png)
 
 ## Local development — without Docker
 
