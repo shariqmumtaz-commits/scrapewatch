@@ -41,3 +41,6 @@ logs/
 # Temporary files
 *.log
 *.tmp
+
+# Ruff cache
+.ruff_cache/

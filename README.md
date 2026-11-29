@@ -5,6 +5,7 @@
 ![Scrapy](https://img.shields.io/badge/Scrapy-Web%20Crawling-60A839)
 ![FastAPI](https://img.shields.io/badge/FastAPI-REST%20API-009688)
 ![Docker Compose](https://img.shields.io/badge/Docker-Compose-2496ED)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
 **A self-hosted monitoring and data quality toolkit for Scrapy workloads.**
 
@@ -30,7 +31,7 @@ A successful HTTP response or a spider that finishes normally does not guarantee
 - **Interactive dashboard:** historical performance charts, run filters, incident details, individual JSON reports and CSV export.
 - **Reproducible failure simulation:** four deterministic scenarios hosted by a local FastAPI demo service.
 - **Containerized execution:** Docker Compose services for the demo website, monitoring API, dashboard and on-demand crawler.
-- **Automated testing:** 34 Pytest cases covering validation, health rules, analytics, persistence and API behavior; GitHub Actions workflow for Linux tests and Compose configuration validation.
+- **Automated testing:** 41 Pytest cases covering validation, health rules, analytics, persistence, the shared data-quality schema and API behavior; GitHub Actions exercises the four-scenario Docker integration flow.
 
 ## Architecture
 
@@ -190,6 +191,8 @@ Do not run these local services and the corresponding Docker services on the sam
 ## Testing
 
 ```bash
+python -m pip install -r requirements.txt -r requirements-dev.txt
+python -m ruff format scrapewatch tests dashboard.py demo_site.py monitor_api.py inspect_db.py
 python -m pytest tests/ -v
 ```
 
@@ -199,10 +202,11 @@ python -m pytest tests/ -v
 | Health engine | 10 |
 | Historical analytics | 3 |
 | SQLite persistence | 5 |
-| API endpoints | 8 |
-| **Total** | **34** |
+| API endpoints | 12 |
+| Shared report schema | 3 |
+| **Total** | **41** |
 
-The suite uses temporary SQLite databases, so tests do not alter existing run history. The tests do not require a live target website. All 34 cases passed locally on Python 3.13.4; a dependency deprecation warning remains. GitHub Actions is configured to run the suite on pushes and pull requests to `main`, and to validate the Compose configuration.
+The suite uses temporary SQLite databases, so tests do not alter existing run history. The tests do not require a live target website. GitHub Actions is configured to run the suite on pushes and pull requests to `main`, and to validate the Compose configuration. A separate Docker smoke job builds the image, starts the services, runs all four controlled scenarios, checks exported datasets and JSON reports against the API, verifies aggregate statistics and checks dashboard HTTP readiness. The workflow badge reports the current CI status.
 
 ## Project layout
 
@@ -219,6 +223,7 @@ scrapewatch/
 │   ├── extensions.py
 │   ├── health.py
 │   ├── pipelines.py
+│   ├── report_schema.py
 │   ├── settings.py
 │   └── validation.py
 ├── tests/
@@ -229,11 +234,16 @@ scrapewatch/
 ├── Dockerfile
 ├── compose.yml
 ├── requirements.txt
+├── requirements-dev.txt
 └── scrapy.cfg
 ```
 
 ## Scope and limitations
 
-This project is a local, self-hosted portfolio implementation of scraping observability. It uses a single SQLite database and fixed spider-specific expectations. The dashboard refreshes on demand; the crawler is invoked manually. There is no distributed job scheduler, external alert delivery, authentication or automated remediation. The API and dashboard are intended for local use, not exposure to the public internet. The current CI workflow tests application components and validates Compose syntax; it does not exercise the entire Docker workflow end to end.
+This project is a local, self-hosted portfolio implementation of scraping observability. It uses a single SQLite database and fixed spider-specific expectations. The dashboard refreshes on demand; the crawler is invoked manually. There is no distributed job scheduler, external alert delivery, authentication or automated remediation. The API and dashboard are intended for local use, not exposure to the public internet. The CI smoke job exercises the demo crawl-to-API flow and dashboard HTTP readiness; it does not automate browser interaction or visually verify the dashboard.
 
 Potential extensions include adaptive baselines, scheduled monitoring, alert integrations, and centralized storage for distributed crawlers.
+
+## License
+
+ScrapeWatch is released under the [MIT License](LICENSE).

@@ -1,15 +1,9 @@
-
 from fastapi import FastAPI, HTTPException
 from fastapi.responses import HTMLResponse, PlainTextResponse
 
 app = FastAPI(title="ScrapeWatch Test Website")
 
-SCENARIOS = {
-    "normal",
-    "partial",
-    "dirty",
-    "broken"
-}
+SCENARIOS = {"normal", "partial", "dirty", "broken"}
 
 
 @app.get("/robots.txt", response_class=PlainTextResponse)
@@ -18,29 +12,20 @@ def robots():
     return "User-agent: *\nAllow: /"
 
 
-@app.get(
-    "/demo/{scenario}/{page}",
-    response_class=HTMLResponse
-)
+@app.get("/demo/{scenario}/{page}", response_class=HTMLResponse)
 def products(scenario: str, page: int):
 
     if scenario not in SCENARIOS:
-        raise HTTPException(
-            status_code=404,
-            detail="Unknown scenario"
-        )
+        raise HTTPException(status_code=404, detail="Unknown scenario")
 
     if page not in {1, 2}:
         raise HTTPException(status_code=404)
 
-    product_count = (
-        10 if scenario == "partial" else 20
-    )
+    product_count = 10 if scenario == "partial" else 20
 
     cards = []
 
     for index in range(product_count):
-
         product_id = (page - 1) * 20 + index + 1
 
         title = f"Demo Book {product_id}"
@@ -49,7 +34,6 @@ def products(scenario: str, page: int):
         url = f"/book/{product_id}"
 
         if scenario == "dirty":
-
             if product_id == 2:
                 title = ""
 
@@ -62,11 +46,7 @@ def products(scenario: str, page: int):
             elif product_id == 5:
                 url = "/book/1"
 
-        card_class = (
-            "changed_product"
-            if scenario == "broken"
-            else "product_pod"
-        )
+        card_class = "changed_product" if scenario == "broken" else "product_pod"
 
         cards.append(f"""
             <article class="{card_class}">
@@ -87,7 +67,6 @@ def products(scenario: str, page: int):
     pagination = ""
 
     if page == 1:
-
         pagination = f"""
             <ul>
                 <li class="next">
@@ -105,7 +84,7 @@ def products(scenario: str, page: int):
             </head>
             <body>
                 <h1>Scenario: {scenario}</h1>
-                {''.join(cards)}
+                {"".join(cards)}
                 {pagination}
             </body>
         </html>
